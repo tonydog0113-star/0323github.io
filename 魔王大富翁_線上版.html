@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>魔王大富翁</title>
+<style>
+  :root{
+    --bg-0:#0c0a14;
+    --bg-1:#15101f;
+    --panel:#1c1626;
+    --panel-edge:#34283f;
+    --gold:#caa15a;
+    --gold-bright:#e9c878;
+    --blood:#b5304a;
+    --blood-bright:#e0455f;
+    --lucky:#5fae6e;
+    --rest:#5a9bc0;
+    --text-main:#ece4d8;
+    --text-dim:#9d93a8;
+    --shield:#7fb3d5;
+    --font-display:"Cinzel","Noto Serif TC",serif;
+    --font-body:"Noto Sans TC",-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+  }
+
+  @font-face{
+    font-family:"Cinzel";
+    src:local("Cinzel");
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(ellipse at 20% 0%, rgba(120,40,70,0.18), transparent 55%),
+      radial-gradient(ellipse at 80% 100%, rgba(60,40,120,0.16), transparent 55%),
+      var(--bg-0);
+    color:var(--text-main);
+    font-family:var(--font-body);
+    -webkit-font-smoothing:antialiased;
+  }
+
+  h1,h2,h3{font-family:var(--font-display);letter-spacing:0.04em;margin:0;}
+
+  /* ============ SCREEN: SETUP ============ */
+  #setup-screen{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:32px 20px;
+    text-align:center;
+  }
+  .crest{
+    font-size:54px;
+    margin-bottom:6px;
+    filter:drop-shadow(0 0 18px rgba(181,48,74,0.55));
+  }
+  #setup-screen h1{
+    font-size:clamp(28px,6vw,44px);
+    color:var(--gold-bright);
+    text-shadow:0 0 24px rgba(202,161,90,0.35);
+  }
+  .subtitle{
+    color:var(--text-dim);
+    margin-top:10px;
+    font-size:14px;
+    letter-spacing:0.12em;
+  }
+  .setup-card{
+    margin-top:36px;
+    background:linear-gradient(160deg,var(--panel),#171022);
+    border:1px solid var(--panel-edge);
+    border-radius:14px;
+    padding:28px 30px;
+    width:min(420px,90vw);
+    box-shadow:0 18px 50px rgba(0,0,0,0.45);
+  }
+  .setup-card label{
+    display:block;
+    font-size:13px;
+    color:var(--text-dim);
+    letter-spacing:0.08em;
+    margin-bottom:14px;
+  }
+  .player-count-row{
+    display:flex;
+    gap:8px;
+    justify-content:center;
+    margin-bottom:22px;
+    flex-wrap:wrap;
+  }
+  .count-btn{
+    width:48px;height:48px;
+    border-radius:10px;
+    border:1px solid var(--panel-edge);
+    background:#241a30;
+    color:var(--text-main);
+    font-family:var(--font-display);
+    font-size:18px;
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  .count-btn:hover{border-color:var(--gold);transform:translateY(-2px);}
+  .count-btn.active{
+    background:linear-gradient(160deg,var(--gold-bright),var(--gold));
+    color:#1c1304;
+    border-color:var(--gold-bright);
+    box-shadow:0 0 18px rgba(202,161,90,0.45);
+  }
+  .boss-preview{
+    font-size:12.5px;
+    color:var(--text-dim);
+    margin-bottom:22px;
+    line-height:1.7;
+    background:rgba(181,48,74,0.08);
+    border:1px solid rgba(181,48,74,0.25);
+    border-radius:8px;
+    padding:10px 14px;
+  }
+  .boss-preview b{color:var(--blood-bright);}
+  .primary-btn{
+    width:100%;
+    padding:14px 0;
+    border:none;
+    border-radius:10px;
+    background:linear-gradient(160deg,var(--blood-bright),var(--blood));
+    color:#fff;
+    font-family:var(--font-display);
+    font-size:16px;
+    letter-spacing:0.08em;
+    cursor:pointer;
+    box-shadow:0 10px 24px rgba(181,48,74,0.35);
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .primary-btn:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(181,48,74,0.45);}
+  .primary-btn:disabled{opacity:0.4;cursor:not-allowed;transform:none;}
+  .rules-note{
+    margin-top:18px;
+    font-size:11.5px;
+    color:var(--text-dim);
+    max-width:380px;
+    line-height:1.6;
+  }
+
+  /* ============ SCREEN: GAME ============ */
+  #game-screen{display:none;min-height:100vh;padding:18px;}
+  .game-wrap{
+    max-width:1280px;
+    margin:0 auto;
+    display:grid;
+    grid-template-columns:1fr 320px;
+    gap:18px;
+  }
+  @media (max-width:920px){
+    .game-wrap{grid-template-columns:1fr;}
+  }
+
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:14px;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .topbar h1{font-size:20px;color:var(--gold-bright);}
+  .round-pill{
+    font-size:12px;
+    color:var(--text-dim);
+    border:1px solid var(--panel-edge);
+    border-radius:20px;
+    padding:5px 14px;
+    letter-spacing:0.05em;
+  }
+
+  /* ---- board ---- */
+  .board-area{
+    background:radial-gradient(circle at 50% 40%, rgba(202,161,90,0.05), transparent 60%), var(--panel);
+    border:1px solid var(--panel-edge);
+    border-radius:16px;
+    padding:18px;
+    position:relative;
+  }
+  #board{
+    position:relative;
+    width:100%;
+    aspect-ratio:1/1;
+    max-height:640px;
+    margin:0 auto;
+  }
+  .tile{
+    position:absolute;
+    width:11.2%;
+    height:11.2%;
+    transform:translate(-50%,-50%);
+    background:#241a30;
+    border:1px solid var(--panel-edge);
+    border-radius:8px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    font-size:9px;
+    color:var(--text-dim);
+    text-align:center;
+    line-height:1.25;
+    padding:2px;
+  }
+  .tile .tile-icon{font-size:15px;margin-bottom:1px;}
+  .tile.tile-start{background:linear-gradient(160deg,#3a2e15,#241a30);border-color:var(--gold);color:var(--gold-bright);}
+  .tile.tile-lucky{background:linear-gradient(160deg,#16331f,#241a30);border-color:var(--lucky);color:#9fe0ad;}
+  .tile.tile-rest{background:linear-gradient(160deg,#16283a,#241a30);border-color:var(--rest);color:#a9d4ee;}
+  .tile.tile-boss{
+    background:linear-gradient(160deg,#3a131c,#241a30);
+    border-color:var(--blood-bright);
+    color:#f3b9c2;
+    width:14%;height:14%;
+    box-shadow:0 0 22px rgba(181,48,74,0.4);
+    z-index:2;
+  }
+  .tile-tokens{
+    position:absolute;
+    bottom:2px;
+    display:flex;
+    gap:1px;
+    flex-wrap:wrap;
+    justify-content:center;
+    max-width:100%;
+  }
+  .token{
+    width:16px;height:16px;
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:10px;
+    border:1.5px solid rgba(0,0,0,0.4);
+    box-shadow:0 2px 5px rgba(0,0,0,0.5);
+    transition: left .28s ease, top .28s ease;
+  }
+  .token.moving-token{
+    position:absolute;
+    width:26px;height:26px;
+    font-size:15px;
+    z-index:10;
+    transform:translate(-50%,-50%);
+    transition: left .26s cubic-bezier(.4,0,.2,1), top .26s cubic-bezier(.4,0,.2,1);
+  }
+  .board-center{
+    position:absolute;
+    left:50%;top:50%;
+    transform:translate(-50%,-50%);
+    width:46%;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+    gap:6px;
+    pointer-events:none;
+  }
+  .board-center .king-face{font-size:clamp(36px,7vw,58px);filter:drop-shadow(0 0 16px rgba(181,48,74,0.5));}
+  .board-center .king-name{font-family:var(--font-display);color:var(--blood-bright);font-size:clamp(13px,2.2vw,18px);letter-spacing:0.1em;}
+  .king-hp-bar-wrap{width:80%;height:9px;background:#000;border-radius:6px;overflow:hidden;border:1px solid rgba(255,255,255,0.08);}
+  .king-hp-bar{height:100%;background:linear-gradient(90deg,var(--blood-bright),var(--blood));transition:width .4s ease;}
+  .king-stats{font-size:11px;color:var(--text-dim);}
+
+  /* ---- log ---- */
+  .log-panel{
+    margin-top:14px;
+    background:#120e1a;
+    border:1px solid var(--panel-edge);
+    border-radius:12px;
+    padding:12px 14px;
+    height:150px;
+    overflow-y:auto;
+    font-size:12.5px;
+    line-height:1.65;
+  }
+  .log-panel .log-entry{margin-bottom:3px;color:var(--text-dim);}
+  .log-panel .log-entry.hl-good{color:#9fe0ad;}
+  .log-panel .log-entry.hl-bad{color:#f3a3b1;}
+  .log-panel .log-entry.hl-event{color:var(--gold-bright);}
+  .log-panel .log-entry.hl-turn{color:var(--text-main);font-weight:600;margin-top:8px;}
+
+  /* ---- action area ---- */
+  .action-area{
+    margin-top:14px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:12px;
+  }
+  .dice-row{display:flex;align-items:center;gap:18px;}
+  .die{
+    width:58px;height:58px;
+    background:linear-gradient(160deg,#fdf6e3,#e9dbb4);
+    border-radius:10px;
+    display:grid;
+    grid-template-columns:1fr 1fr 1fr;
+    grid-template-rows:1fr 1fr 1fr;
+    padding:8px;
+    box-shadow:0 8px 18px rgba(0,0,0,0.5), inset 0 0 0 2px rgba(0,0,0,0.08);
+  }
+  .die .pip{width:9px;height:9px;border-radius:50%;background:#241a30;justify-self:center;align-self:center;opacity:0;}
+  .die.rolling{animation:roll-shake .08s linear infinite;}
+  @keyframes roll-shake{
+    0%{transform:rotate(0deg);} 25%{transform:rotate(8deg);} 50%{transform:rotate(-6deg);} 75%{transform:rotate(5deg);} 100%{transform:rotate(0deg);}
+  }
+  .die-label{font-size:11px;color:var(--text-dim);letter-spacing:0.06em;}
+
+  .action-btn{
+    padding:13px 34px;
+    border:none;
+    border-radius:10px;
+    font-family:var(--font-display);
+    font-size:15px;
+    letter-spacing:0.06em;
+    cursor:pointer;
+    color:#1c1304;
+    background:linear-gradient(160deg,var(--gold-bright),var(--gold));
+    box-shadow:0 10px 22px rgba(202,161,90,0.3);
+    transition:transform .15s ease;
+  }
+  .action-btn:hover{transform:translateY(-2px);}
+  .action-btn:disabled{opacity:0.35;cursor:not-allowed;transform:none;}
+  .action-btn.continue-style{background:linear-gradient(160deg,#cdd6e0,#9fb0c4);}
+
+  .turn-banner{
+    font-family:var(--font-display);
+    font-size:15px;
+    color:var(--gold-bright);
+    text-align:center;
+    min-height:20px;
+  }
+
+  /* ---- sidebar ---- */
+  .sidebar{display:flex;flex-direction:column;gap:10px;}
+  .player-card{
+    background:var(--panel);
+    border:1px solid var(--panel-edge);
+    border-radius:12px;
+    padding:10px 12px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    position:relative;
+    transition:border-color .2s ease, box-shadow .2s ease;
+  }
+  .player-card.current{
+    border-color:var(--gold-bright);
+    box-shadow:0 0 0 1px var(--gold-bright), 0 0 18px rgba(202,161,90,0.25);
+  }
+  .player-card.dead{opacity:0.4;filter:grayscale(0.6);}
+  .player-card .p-token{
+    width:36px;height:36px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:18px;flex-shrink:0;
+    border:2px solid rgba(255,255,255,0.15);
+    position:relative;
+  }
+  .bot-tag{
+    position:absolute;
+    bottom:-4px;right:-4px;
+    background:#241a30;
+    border:1.5px solid var(--panel-edge);
+    border-radius:50%;
+    width:16px;height:16px;
+    font-size:10px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .player-card .p-info{flex:1;min-width:0;}
+  .player-card .p-name-row{display:flex;align-items:center;justify-content:space-between;}
+  .player-card .p-name{font-size:13px;font-weight:600;}
+  .player-card .p-badges{font-size:11px;}
+  .stat-row{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-dim);margin-top:3px;}
+  .bar-wrap{flex:1;height:6px;background:#000;border-radius:4px;overflow:hidden;border:1px solid rgba(255,255,255,0.06);}
+  .bar-fill.hp{background:linear-gradient(90deg,#7fd98c,#3f9a4f);}
+  .bar-fill.atk{background:linear-gradient(90deg,#e7b15a,#b8772b);}
+  .bar-fill{height:100%;transition:width .4s ease;}
+
+  .legend{
+    font-size:11px;
+    color:var(--text-dim);
+    background:var(--panel);
+    border:1px solid var(--panel-edge);
+    border-radius:12px;
+    padding:10px 12px;
+    line-height:1.8;
+  }
+  .legend span{margin-right:4px;}
+
+  /* ---- overlay ---- */
+  .overlay{
+    position:fixed;inset:0;
+    background:rgba(8,6,12,0.82);
+    display:none;
+    align-items:center;justify-content:center;
+    z-index:100;
+    padding:20px;
+  }
+  .overlay.show{display:flex;}
+  .overlay-card{
+    background:linear-gradient(160deg,var(--panel),#171022);
+    border:1px solid var(--panel-edge);
+    border-radius:16px;
+    padding:36px 32px;
+    text-align:center;
+    max-width:380px;
+    box-shadow:0 24px 60px rgba(0,0,0,0.6);
+  }
+  .overlay-card .big-icon{font-size:54px;margin-bottom:10px;}
+  .overlay-card h2{font-size:24px;margin-bottom:10px;}
+  .overlay-card.win h2{color:var(--gold-bright);}
+  .overlay-card.lose h2{color:var(--blood-bright);}
+  .overlay-card p{color:var(--text-dim);font-size:13px;line-height:1.7;margin-bottom:22px;}
+
+  ::-webkit-scrollbar{width:8px;}
+  ::-webkit-scrollbar-thumb{background:var(--panel-edge);border-radius:4px;}
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition-duration:0.01ms !important; animation-duration:0.01ms !important;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ SETUP SCREEN ============ -->
+<div id="setup-screen">
+  <div class="crest">👹</div>
+  <h1>魔王大富翁</h1>
+  <div class="subtitle">DEMON KING'S FORTUNE BOARD</div>
+
+  <div class="setup-card">
+    <label>請選擇參與人數（1～6 人，桌面固定 4 人對戰魔王）</label>
+    <div class="player-count-row" id="count-row"></div>
+    <div class="boss-preview" id="human-preview" style="display:none;">
+      選擇人數以查看真人／電腦玩家配置
+    </div>
+    <div class="boss-preview" id="boss-preview">
+      選擇人數以查看魔王初始數值
+    </div>
+    <button class="primary-btn" id="start-btn" disabled>⚔️ 開始遊戲</button>
+    <div class="rules-note">
+      勝利方式：玩家打倒魔王 → 玩家獲勝　／　所有玩家滅亡 → 魔王獲勝<br>
+      走到「幸運」格會進入幸運秘境連續擲骰（1～3），走到「休息」格下回合補血，走到「魔王」格直接開戰。<br>
+      選擇 1～3 人時，桌上固定為 4 名玩家，剩餘名額由電腦 🤖 自動代打（自動擲骰、立即行動）。
+    </div>
+  </div>
+</div>
+
+<!-- ============ GAME SCREEN ============ -->
+<div id="game-screen">
+  <div class="game-wrap">
+    <div>
+      <div class="topbar">
+        <h1>👹 魔王大富翁</h1>
+        <div class="round-pill" id="round-pill">第 1 輪</div>
+      </div>
+
+      <div class="board-area">
+        <div id="board"></div>
+
+        <div class="action-area">
+          <div class="turn-banner" id="turn-banner">—</div>
+          <div class="dice-row">
+            <div class="die" id="die">
+              <div class="pip" data-p="1"></div><div class="pip" data-p="2"></div><div class="pip" data-p="3"></div>
+              <div class="pip" data-p="4"></div><div class="pip" data-p="5"></div><div class="pip" data-p="6"></div>
+              <div class="pip" data-p="7"></div><div class="pip" data-p="8"></div><div class="pip" data-p="9"></div>
+            </div>
+            <div>
+              <button class="action-btn" id="action-btn">🎲 擲骰子</button>
+              <div class="die-label" id="die-label" style="margin-top:6px;text-align:center;">準備擲骰</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="log-panel" id="log-panel"></div>
+    </div>
+
+    <div class="sidebar">
+      <div class="legend">
+        <div><span>🏁</span>起點　<span>🍀</span>幸運　<span>💤</span>休息　<span>👹</span>魔王地盤</div>
+        <div style="margin-top:4px;"><span>🛡️</span>護盾　<span>😴</span>休息中　<span>☠️</span>已陣亡</div>
+      </div>
+      <div id="player-cards"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ END OVERLAY ============ -->
+<div class="overlay" id="overlay">
+  <div class="overlay-card" id="overlay-card">
+    <div class="big-icon" id="overlay-icon">🏆</div>
+    <h2 id="overlay-title">玩家獲勝！</h2>
+    <p id="overlay-text"></p>
+    <button class="primary-btn" id="restart-btn">🔁 再玩一次</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* =========================================================
+     棋盤幾何：18 格環狀路徑（0~17），對應原始 Python 規則
+     0=起點 5=幸運 10=休息 14=魔王 其餘=一般格
+  ========================================================= */
+  const TOTAL_TILES = 18;
+  const TILE_INFO = {
+    0:{type:'start', label:'起點', icon:'🏁'},
+    5:{type:'lucky', label:'幸運', icon:'🍀'},
+    10:{type:'rest', label:'休息', icon:'💤'},
+    14:{type:'boss', label:'魔王', icon:'👹'}
+  };
+  function tileTypeOf(i){ return (TILE_INFO[i]||{type:'normal'}).type; }
+
+  // 依照原圖：下邊(右→左) 0..5＝6格／左邊(上) 6..10＝5格／上邊(右) 11..14＝4格／右邊(下) 15..17＝3格
+  function tileCoord(i){
+    const pad = 9, span = 100-2*pad;
+    if (i>=0 && i<=5){ // bottom row, right(0) to left(5)
+      const t = i/5;
+      return { x: pad + span*(1-t), y: 100-pad };
+    } else if (i>=6 && i<=10){ // left col, bottom(6) to top(10)
+      const t = (i-5)/5;
+      return { x: pad, y: (100-pad) - span*t };
+    } else if (i>=11 && i<=14){ // top row, left(11) to right(14)
+      const t = (i-10)/4;
+      return { x: pad + span*t, y: pad };
+    } else { // 15..17 right col, top to bottom back toward start
+      const t = (i-14)/4;
+      return { x: 100-pad, y: pad + span*t };
+    }
+  }
+
+  const TOKEN_EMOJI = ['🧙','🦸','🥷','🏹','🛡️','🗡️'];
+  const TOKEN_COLOR = ['#caa15a','#5fae6e','#5a9bc0','#c97fd4','#e08850','#7fc7c2'];
+
+  /* =========================================================
+     遊戲狀態
+  ========================================================= */
+  let S = null; // see initState()
+
+  function initState(tableSize, humanCount){
+    const bossHpTable = {4:500, 5:700, 6:900};
+    const players = [];
+    for (let i=0;i<tableSize;i++){
+      const isBot = i >= humanCount;
+      players.push({
+        id:i,                 // 0-indexed (對應原 PN = id+1)
+        name:`玩家 ${i+1}${isBot ? '（電腦）' : ''}`,
+        isBot,
+        atk:100, hp:100, hpPeak:100,
+        pos:0,
+        shield:0,
+        lucky:0,              // 0=不在幸運 1~5=已走格數(累計值)
+        resting:0,
+        dead:false
+      });
+    }
+    return {
+      tableSize,
+      humanCount,
+      king:{ atk:100, hp:bossHpTable[tableSize], hpPeak:bossHpTable[tableSize] },
+      players,
+      currentIndex:0,
+      roundCount:0,
+      deadOrder:[],          // 依淘汰順序記錄玩家 id（對應原 A,B,C,D,E）
+      gameOver:false,
+      dice:0
+    };
+  }
+
+  /* =========================================================
+     小工具
+  ========================================================= */
+  function ri(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+  function clampPct(v){ return Math.max(0, Math.min(100, v)); }
+  function floorAtk(v){ return v < 0 ? 0 : v; }
+
+  function log(msg, cls){
+    const panel = document.getElementById('log-panel');
+    const div = document.createElement('div');
+    div.className = 'log-entry' + (cls? ' '+cls : '');
+    div.textContent = msg;
+    panel.appendChild(div);
+    panel.scrollTop = panel.scrollHeight;
+  }
+
+  function currentPlayer(){ return S.players[S.currentIndex]; }
+
+  /* =========================================================
+     事件函式（對應 Python：Even_1 / Even_2 / Even_3 / LEven_1~3 / Fight）
+  ========================================================= */
+  function Even1(){
+    const p = currentPlayer();
+    const AOR = ri(1,2), AOB = ri(1,2), M = ri(10,20);
+    const sign = AOB===1 ? 1 : -1;
+    if (AOR===1){
+      p.atk = floorAtk(p.atk + sign*M);
+      log(`玩家 ${p.id+1} 的攻擊力${sign>0?'增加':'減少'} ${M}（目前攻擊力：${p.atk}）`, sign>0?'hl-good':'hl-bad');
+    } else {
+      p.hp += sign*M;
+      p.hpPeak = Math.max(p.hpPeak, p.hp);
+      log(`玩家 ${p.id+1} 的體力${sign>0?'增加':'減少'} ${M}（目前體力：${p.hp}）`, sign>0?'hl-good':'hl-bad');
+      checkEventDeath(p);
+    }
+  }
+
+  function Even2(){
+    const AOR = ri(1,2), AOB = ri(1,2), M = ri(10,50);
+    const sign = AOB===1 ? 1 : -1;
+    if (AOR===1){
+      S.king.atk = floorAtk(S.king.atk + sign*M);
+      log(`魔王的攻擊力${sign>0?'增加':'減少'} ${M}（目前攻擊力：${S.king.atk}）`, 'hl-event');
+    } else {
+      S.king.hp += sign*M;
+      S.king.hpPeak = Math.max(S.king.hpPeak, S.king.hp);
+      log(`魔王的體力${sign>0?'增加':'減少'} ${M}（目前體力：${S.king.hp}）`, 'hl-event');
+    }
+  }
+
+  function Even3(){
+    const p = currentPlayer();
+    p.pos = 14;
+    log(`玩家 ${p.id+1} 直接前往魔王的地盤並開始戰鬥！`, 'hl-event');
+    Fight();
+  }
+
+  function LEven1(){
+    const p = currentPlayer();
+    const AOR = ri(1,2), M = ri(10,30);
+    if (AOR===1){
+      p.atk += M;
+      log(`玩家 ${p.id+1} 的攻擊力增加 ${M}（目前攻擊力：${p.atk}）`, 'hl-good');
+    } else {
+      p.hp += M; p.hpPeak = Math.max(p.hpPeak, p.hp);
+      log(`玩家 ${p.id+1} 的體力增加 ${M}（目前體力：${p.hp}）`, 'hl-good');
+    }
+  }
+
+  function LEven2(){
+    if (S.deadOrder.length===0){
+      log('沒有玩家被淘汰，復活功能無效', 'hl-event');
+      return;
+    }
+    const idx = ri(0, S.deadOrder.length-1);
+    const chosenId = S.deadOrder[idx];
+    S.deadOrder.splice(idx,1);
+    const cp = S.players[chosenId];
+    cp.hp = 100; cp.hpPeak = Math.max(cp.hpPeak,100);
+    cp.pos = 0;
+    cp.dead = false;
+    log(`玩家 ${chosenId+1} 復活！回到起點繼續冒險`, 'hl-good');
+  }
+
+  function LEven3(){
+    const p = currentPlayer();
+    p.shield += 1;
+    log(`玩家 ${p.id+1} 獲得一個護盾（目前護盾：${p.shield} 個）`, 'hl-good');
+  }
+
+  function checkEventDeath(p){
+    // 對應原始程式行為：非戰鬥事件造成體力 <=0 時，該回合不計入淘汰名單(PD)，
+    // 僅在主迴圈中被跳過。為了畫面清楚，這裡仍標記 dead 視覺狀態，但不計入 deadOrder/勝負判定，
+    // 並提供「失去意識」字樣以符合原邏輯（不會被 LEven2 復活，也不會增加陣亡人數）。
+    if (p.hp <= 0 && !p.dead){
+      p.dead = true; // 視覺上略過其回合
+      log(`玩家 ${p.id+1} 體力耗盡，陷入昏迷，將自動跳過回合（未列入正式陣亡名單）`, 'hl-bad');
+    }
+  }
+
+  function Fight(){
+    const p = currentPlayer();
+    log(`玩家 ${p.id+1} 向魔王發動攻擊！`, 'hl-event');
+    if (p.shield > 0){
+      p.shield -= 1;
+      S.king.hp -= p.atk;
+      log(`玩家 ${p.id+1} 的護盾擋下了魔王的攻擊（護盾消耗 1 個，剩餘 ${p.shield} 個）`, 'hl-good');
+      log(`魔王受到 ${p.atk} 的傷害（魔王剩餘體力：${S.king.hp}）`, 'hl-bad');
+    } else {
+      S.king.hp -= p.atk;
+      p.hp -= S.king.atk;
+      p.hpPeak = Math.max(p.hpPeak, p.hp);
+      log(`魔王受到 ${p.atk} 的傷害（魔王剩餘體力：${S.king.hp}）`, 'hl-bad');
+      log(`玩家 ${p.id+1} 受到 ${S.king.atk} 的傷害（玩家剩餘體力：${p.hp}）`, 'hl-bad');
+    }
+
+    if (S.king.hp <= 0){
+      log('★ 魔王已被打倒，玩家獲勝！★', 'hl-good');
+      return;
+    }
+
+    if (p.hp <= 0){
+      log(`玩家 ${p.id+1} 被魔王打倒，出局！`, 'hl-bad');
+      p.dead = true;
+      S.deadOrder.push(p.id);
+      log(`魔王血量剩餘：${S.king.hp}`);
+    } else {
+      log(`玩家 ${p.id+1} 剩餘體力：${p.hp}`);
+      log(`魔王血量剩餘：${S.king.hp}`);
+    }
+  }
+
+  function DdiceRoll(){ S.dice = ri(1,6); return S.dice; }
+  function LdiceRoll(){ S.dice = ri(1,3); return S.dice; }
+
+  /* =========================================================
+     回合流程控制
+  ========================================================= */
+  const turnBanner = document.getElementById('turn-banner');
+  const actionBtn = document.getElementById('action-btn');
+  const dieLabel = document.getElementById('die-label');
+  const dieEl = document.getElementById('die');
+
+  let uiMode = null; // 'roll_normal' | 'roll_lucky' | 'continue'
+  let continueCallback = null; // 暫存「下一位玩家」要執行的動作，避免重複綁定 onclick
+
+  function checkGameOver(){
+    if (S.king.hp <= 0){
+      endGame(true, '魔王已被打倒，玩家們的英勇傳說將代代流傳。');
+      return true;
+    }
+    const aliveCount = S.players.filter(p=>!p.dead).length;
+    if (aliveCount <= 0){
+      endGame(false, '所有玩家都已倒下，魔王的統治依然延續……');
+      return true;
+    }
+    return false;
+  }
+
+  function advanceTurn(){
+    S.currentIndex = (S.currentIndex+1) % S.tableSize;
+    if (S.currentIndex === 0) S.roundCount += 1;
+    // 跳過已陣亡玩家（不影響輪數計算，與原邏輯一致）
+    let guard = 0;
+    while (S.players[S.currentIndex].dead && guard < S.tableSize+2){
+      S.currentIndex = (S.currentIndex+1) % S.tableSize;
+      guard++;
+    }
+  }
+
+  function setupTurn(){
+    if (checkGameOver()) return;
+    renderAll();
+    const p = currentPlayer();
+    const botTag = p.isBot ? '🤖 ' : '';
+
+    if (p.resting === 1){
+      p.hp += 50; p.hpPeak = Math.max(p.hpPeak, p.hp);
+      log(`【${botTag}玩家 ${p.id+1} 的回合】`, 'hl-turn');
+      log(`玩家 ${p.id+1} 休息一回合，體力恢復 50（目前體力：${p.hp}）`, 'hl-good');
+      p.resting = 0;
+      renderAll();
+      enterContinueMode(()=>{ advanceTurn(); setupTurn(); });
+      return;
+    }
+
+    if (p.lucky >= 1){
+      turnBanner.textContent = `${botTag}玩家 ${p.id+1}　在幸運秘境（已走 ${p.lucky-1} 格）`;
+      log(`【${botTag}玩家 ${p.id+1} 的回合】幸運秘境中，請擲骰（1～3）`, 'hl-turn');
+      enterRollMode('lucky');
+      return;
+    }
+
+    turnBanner.textContent = `${botTag}玩家 ${p.id+1} 的回合　請擲骰子`;
+    log(`【${botTag}玩家 ${p.id+1} 的回合】　體力：${p.hp}　攻擊力：${p.atk}　位置：${p.pos}`, 'hl-turn');
+    enterRollMode('normal');
+  }
+
+  function enterRollMode(kind){
+    uiMode = kind==='lucky' ? 'roll_lucky' : 'roll_normal';
+    const p = currentPlayer();
+
+    if (p.isBot){
+      // 電腦玩家：自動立即擲骰，無需等待
+      actionBtn.textContent = kind==='lucky' ? '🤖 電腦擲骰中…' : '🤖 電腦擲骰中…';
+      actionBtn.classList.remove('continue-style');
+      actionBtn.disabled = true;
+      dieLabel.textContent = '電腦玩家自動行動';
+      if (kind==='lucky'){
+        rollDiceAnimated(3, function(val){ resolveLuckyRoll(val); });
+      } else {
+        rollDiceAnimated(6, function(val){ resolveNormalRoll(val); });
+      }
+      return;
+    }
+
+    actionBtn.textContent = kind==='lucky' ? '🎲 擲骰子（1～3）' : '🎲 擲骰子';
+    actionBtn.classList.remove('continue-style');
+    actionBtn.disabled = false;
+    dieLabel.textContent = '準備擲骰';
+  }
+
+  function enterContinueMode(onContinue){
+    uiMode = 'continue';
+    continueCallback = onContinue;
+    const p = currentPlayer();
+    if (p.isBot){
+      // 電腦玩家的回合結束後立即自動進入下一位，不需要按鈕
+      actionBtn.textContent = '🤖 電腦處理中…';
+      actionBtn.classList.add('continue-style');
+      actionBtn.disabled = true;
+      dieLabel.textContent = '回合結算完畢';
+      setTimeout(()=>{
+        const cb = continueCallback;
+        continueCallback = null;
+        if (cb) cb();
+      }, 350);
+      return;
+    }
+    actionBtn.textContent = '➡️ 下一位玩家';
+    actionBtn.classList.add('continue-style');
+    actionBtn.disabled = false;
+    dieLabel.textContent = '回合結算完畢';
+  }
+
+  function rollDiceAnimated(max, callback){
+    actionBtn.disabled = true;
+    dieEl.classList.add('rolling');
+    dieLabel.textContent = '骰子滾動中…';
+    let ticks = 0;
+    const interval = setInterval(()=>{
+      showDieFace(ri(1,max));
+      ticks++;
+      if (ticks > 9){
+        clearInterval(interval);
+        dieEl.classList.remove('rolling');
+        const final = max===6 ? DdiceRoll() : LdiceRoll();
+        showDieFace(final);
+        dieLabel.textContent = `骰子點數：${final}`;
+        callback(final);
+      }
+    }, 70);
+  }
+
+  const PIP_LAYOUT = {
+    1:[5], 2:[1,9], 3:[1,5,9], 4:[1,3,7,9], 5:[1,3,5,7,9], 6:[1,3,4,6,7,9]
+  };
+  function showDieFace(n){
+    const pips = dieEl.querySelectorAll('.pip');
+    pips.forEach(p=>p.style.opacity='0');
+    (PIP_LAYOUT[n]||[]).forEach(pos=>{
+      const el = dieEl.querySelector(`.pip[data-p="${pos}"]`);
+      if (el) el.style.opacity='1';
+    });
+  }
+
+  /* ---- 一般回合：移動 + 落點處理 ---- */
+  function resolveNormalRoll(diceVal){
+    const p = currentPlayer();
+    log(`玩家 ${p.id+1} 前進 ${diceVal} 格`);
+    animateMove(p, diceVal, ()=>{
+      let pos = p.pos + diceVal;
+      let lapped = false;
+      if (pos >= TOTAL_TILES){
+        pos -= TOTAL_TILES;
+        lapped = true;
+      }
+      p.pos = pos;
+
+      if (lapped){
+        S.king.hp += 50;
+        S.king.hpPeak = Math.max(S.king.hpPeak, S.king.hp);
+        log(`玩家 ${p.id+1} 經過/回到起點，魔王體力增加 50（目前體力：${S.king.hp}）`, 'hl-event');
+      }
+
+      const type = tileTypeOf(pos);
+      if (type==='start'){
+        // 無額外事件
+      } else if (type==='lucky'){
+        log(`恭喜玩家 ${p.id+1} 走到幸運格！骰子改為 1～3，走出後須與魔王戰鬥`, 'hl-good');
+        p.lucky = 1;
+      } else if (type==='rest'){
+        log(`玩家 ${p.id+1} 走到休息格，下回合休息一回合並補血 50`, 'hl-good');
+        p.resting = 1;
+      } else if (type==='boss'){
+        log(`玩家 ${p.id+1} 走到魔王地盤！`, 'hl-event');
+        Fight();
+      } else {
+        const evNum = S.roundCount >= 1 ? ri(1,3) : ri(1,2);
+        const evKey = `Even${evNum}`;
+        log(`觸發事件：${evKey}`, 'hl-event');
+        ({Even1, Even2, Even3})[evKey]();
+      }
+
+      renderAll();
+      if (checkGameOver()) return;
+      enterContinueMode(()=>{ advanceTurn(); setupTurn(); });
+    });
+  }
+
+  /* ---- 幸運秘境回合 ---- */
+  function resolveLuckyRoll(diceVal){
+    const p = currentPlayer();
+    p.lucky += diceVal;
+    log(`玩家 ${p.id+1} 前進 ${diceVal} 格（幸運秘境累計：${p.lucky-1} 格）`);
+
+    if (p.lucky >= 6){
+      p.lucky = 0;
+      p.pos = 14;
+      log(`玩家 ${p.id+1} 走出幸運秘境，前往魔王地盤！`, 'hl-event');
+      animateTokenJumpTo(p, 14, ()=>{
+        Fight();
+        renderAll();
+        if (checkGameOver()) return;
+        enterContinueMode(()=>{ advanceTurn(); setupTurn(); });
+      });
+    } else {
+      const evNum = ri(1,3);
+      const evKey = `LEven${evNum}`;
+      log(`觸發幸運事件：${evKey}`, 'hl-event');
+      ({LEven1, LEven2, LEven3})[evKey]();
+      renderAll();
+      if (checkGameOver()) return;
+      enterContinueMode(()=>{ advanceTurn(); setupTurn(); });
+    }
+  }
+
+  actionBtn.addEventListener('click', function(){
+    if (uiMode === 'roll_normal'){
+      rollDiceAnimated(6, function(val){ resolveNormalRoll(val); });
+    } else if (uiMode === 'roll_lucky'){
+      rollDiceAnimated(3, function(val){ resolveLuckyRoll(val); });
+    } else if (uiMode === 'continue'){
+      actionBtn.disabled = true;
+      const cb = continueCallback;
+      continueCallback = null;
+      if (cb) cb();
+    }
+  });
+
+  /* =========================================================
+     棋盤 / 代幣動畫
+  ========================================================= */
+  let movingTokenEl = null;
+
+  function animateMove(player, steps, onDone){
+    let remaining = steps;
+    let pos = player.pos;
+    actionBtn.disabled = true;
+
+    const ghost = document.createElement('div');
+    ghost.className = 'token moving-token';
+    ghost.style.background = TOKEN_COLOR[player.id % TOKEN_COLOR.length];
+    ghost.textContent = TOKEN_EMOJI[player.id % TOKEN_EMOJI.length];
+    document.getElementById('board').appendChild(ghost);
+    placeTokenEl(ghost, pos);
+    hidePlayerStaticToken(player.id);
+
+    function step(){
+      if (remaining <= 0){
+        ghost.remove();
+        showPlayerStaticToken(player.id);
+        onDone();
+        return;
+      }
+      pos = (pos+1) % TOTAL_TILES;
+      placeTokenEl(ghost, pos);
+      remaining--;
+      setTimeout(step, 230);
+    }
+    setTimeout(step, 120);
+  }
+
+  function animateTokenJumpTo(player, destPos, onDone){
+    const ghost = document.createElement('div');
+    ghost.className = 'token moving-token';
+    ghost.style.background = TOKEN_COLOR[player.id % TOKEN_COLOR.length];
+    ghost.textContent = TOKEN_EMOJI[player.id % TOKEN_EMOJI.length];
+    document.getElementById('board').appendChild(ghost);
+    placeTokenEl(ghost, 5);
+    hidePlayerStaticToken(player.id);
+    setTimeout(()=>{
+      placeTokenEl(ghost, destPos);
+      setTimeout(()=>{
+        ghost.remove();
+        showPlayerStaticToken(player.id);
+        onDone();
+      }, 320);
+    }, 120);
+  }
+
+  function placeTokenEl(el, tileIndex){
+    const c = tileCoord(tileIndex);
+    el.style.left = c.x + '%';
+    el.style.top = c.y + '%';
+  }
+
+  function hidePlayerStaticToken(playerId){
+    const el = document.getElementById('static-token-'+playerId);
+    if (el) el.style.display = 'none';
+  }
+  function showPlayerStaticToken(playerId){
+    const el = document.getElementById('static-token-'+playerId);
+    if (el) el.style.display = '';
+  }
+
+  /* =========================================================
+     渲染
+  ========================================================= */
+  function buildBoard(){
+    const board = document.getElementById('board');
+    board.innerHTML = '';
+
+    for (let i=0;i<TOTAL_TILES;i++){
+      const info = TILE_INFO[i] || {type:'normal', label:String(i), icon:''};
+      const tile = document.createElement('div');
+      tile.className = 'tile tile-' + info.type;
+      tile.id = 'tile-'+i;
+      const c = tileCoord(i);
+      tile.style.left = c.x + '%';
+      tile.style.top = c.y + '%';
+      tile.innerHTML = `<div class="tile-icon">${info.icon || '◆'}</div><div>${info.label}</div>`;
+      const tokenLayer = document.createElement('div');
+      tokenLayer.className = 'tile-tokens';
+      tokenLayer.id = 'tokens-'+i;
+      tile.appendChild(tokenLayer);
+      board.appendChild(tile);
+    }
+
+    const center = document.createElement('div');
+    center.className = 'board-center';
+    center.innerHTML = `
+      <div class="king-face">👹</div>
+      <div class="king-name">魔王</div>
+      <div class="king-hp-bar-wrap"><div class="king-hp-bar" id="king-hp-bar"></div></div>
+      <div class="king-stats" id="king-stats"></div>
+    `;
+    board.appendChild(center);
+
+    // 建立每位玩家的「靜止代幣」(平常顯示在所在格子上)
+    S.players.forEach(p=>{
+      const el = document.createElement('div');
+      el.className = 'token';
+      el.id = 'static-token-'+p.id;
+      el.style.background = TOKEN_COLOR[p.id % TOKEN_COLOR.length];
+      el.textContent = TOKEN_EMOJI[p.id % TOKEN_EMOJI.length];
+      document.getElementById('tokens-'+p.pos).appendChild(el);
+    });
+  }
+
+  function renderAll(){
+    renderBoardTokens();
+    renderKing();
+    renderPlayerCards();
+    document.getElementById('round-pill').textContent = `第 ${S.roundCount+1} 輪`;
+  }
+
+  function renderBoardTokens(){
+    for (let i=0;i<TOTAL_TILES;i++){
+      const layer = document.getElementById('tokens-'+i);
+      if (layer) layer.innerHTML = '';
+    }
+    S.players.forEach(p=>{
+      let el = document.getElementById('static-token-'+p.id);
+      if (!el){
+        el = document.createElement('div');
+        el.id = 'static-token-'+p.id;
+        el.className = 'token';
+        el.style.background = TOKEN_COLOR[p.id % TOKEN_COLOR.length];
+        el.textContent = TOKEN_EMOJI[p.id % TOKEN_EMOJI.length];
+      }
+      el.style.opacity = p.dead ? '0.3' : '1';
+      const layer = document.getElementById('tokens-'+p.pos);
+      if (layer) layer.appendChild(el);
+    });
+  }
+
+  function renderKing(){
+    const pct = clampPct((S.king.hp / S.king.hpPeak) * 100);
+    document.getElementById('king-hp-bar').style.width = pct+'%';
+    document.getElementById('king-stats').textContent = `攻擊 ${S.king.atk}　／　體力 ${Math.max(0,S.king.hp)}`;
+  }
+
+  function renderPlayerCards(){
+    const wrap = document.getElementById('player-cards');
+    wrap.innerHTML = '';
+    S.players.forEach(p=>{
+      const card = document.createElement('div');
+      card.className = 'player-card' + (p.id===S.currentIndex && !S.gameOver ? ' current':'') + (p.dead ? ' dead':'');
+      const hpPct = clampPct((Math.max(0,p.hp)/Math.max(p.hpPeak,1))*100);
+      const atkPct = clampPct((p.atk/200)*100);
+
+      let badges = '';
+      if (p.dead) badges += '☠️ ';
+      if (p.resting) badges += '😴 ';
+      if (p.lucky>=1) badges += `🍀${p.lucky-1}/5 `;
+      if (p.shield>0) badges += `🛡️×${p.shield} `;
+
+      card.innerHTML = `
+        <div class="p-token" style="background:${TOKEN_COLOR[p.id % TOKEN_COLOR.length]}">${TOKEN_EMOJI[p.id % TOKEN_EMOJI.length]}${p.isBot ? '<div class="bot-tag">🤖</div>' : ''}</div>
+        <div class="p-info">
+          <div class="p-name-row">
+            <span class="p-name">${p.name}</span>
+            <span class="p-badges">${badges}</span>
+          </div>
+          <div class="stat-row">HP <div class="bar-wrap"><div class="bar-fill hp" style="width:${hpPct}%"></div></div> ${Math.max(0,p.hp)}</div>
+          <div class="stat-row">ATK <div class="bar-wrap"><div class="bar-fill atk" style="width:${atkPct}%"></div></div> ${p.atk}</div>
+        </div>
+      `;
+      wrap.appendChild(card);
+    });
+  }
+
+  /* =========================================================
+     結束畫面
+  ========================================================= */
+  function endGame(playersWin, text){
+    S.gameOver = true;
+    renderAll();
+    actionBtn.disabled = true;
+    const overlay = document.getElementById('overlay');
+    const card = document.getElementById('overlay-card');
+    card.className = 'overlay-card ' + (playersWin ? 'win' : 'lose');
+    document.getElementById('overlay-icon').textContent = playersWin ? '🏆' : '💀';
+    document.getElementById('overlay-title').textContent = playersWin ? '玩家獲勝！' : '魔王獲勝……';
+    document.getElementById('overlay-text').textContent = text;
+    overlay.classList.add('show');
+  }
+
+  document.getElementById('restart-btn').addEventListener('click', function(){
+    document.getElementById('overlay').classList.remove('show');
+    document.getElementById('game-screen').style.display = 'none';
+    document.getElementById('setup-screen').style.display = 'flex';
+  });
+
+  /* =========================================================
+     設定畫面邏輯
+     - 選 1~3 人：桌面固定 4 人，其餘為電腦玩家
+     - 選 4~6 人：桌面人數 = 選擇人數，全部真人
+  ========================================================= */
+  const BOSS_TABLE = {4:500, 5:700, 6:900};
+  let chosenCount = null;
+
+  function resolveTableConfig(n){
+    if (n <= 3) return { tableSize:4, humanCount:n };
+    return { tableSize:n, humanCount:n };
+  }
+
+  const countRow = document.getElementById('count-row');
+  [1,2,3,4,5,6].forEach(n=>{
+    const btn = document.createElement('button');
+    btn.className = 'count-btn';
+    btn.textContent = n;
+    btn.addEventListener('click', ()=>{
+      chosenCount = n;
+      [...countRow.children].forEach(c=>c.classList.remove('active'));
+      btn.classList.add('active');
+
+      const cfg = resolveTableConfig(n);
+      const humanPreview = document.getElementById('human-preview');
+      if (n <= 3){
+        const botCount = cfg.tableSize - cfg.humanCount;
+        humanPreview.style.display = 'block';
+        humanPreview.innerHTML =
+          `桌面固定 <b>4</b> 人　｜　真人玩家：<b>${cfg.humanCount}</b> 人　｜　電腦代打 🤖：<b>${botCount}</b> 人`;
+      } else {
+        humanPreview.style.display = 'none';
+      }
+
+      document.getElementById('boss-preview').innerHTML =
+        `對戰人數：<b>${cfg.tableSize}</b> 人　｜　魔王攻擊力：<b>100</b>　｜　魔王體力：<b>${BOSS_TABLE[cfg.tableSize]}</b>`;
+      document.getElementById('start-btn').disabled = false;
+    });
+    countRow.appendChild(btn);
+  });
+
+  document.getElementById('start-btn').addEventListener('click', ()=>{
+    if (!chosenCount) return;
+    const cfg = resolveTableConfig(chosenCount);
+    S = initState(cfg.tableSize, cfg.humanCount);
+    document.getElementById('setup-screen').style.display = 'none';
+    document.getElementById('game-screen').style.display = 'block';
+    document.getElementById('log-panel').innerHTML = '';
+    buildBoard();
+    const botCount = cfg.tableSize - cfg.humanCount;
+    log(`※遊戲開始！對戰人數 ${cfg.tableSize} 人（真人 ${cfg.humanCount} 人，電腦 ${botCount} 人），魔王體力 ${S.king.hp}`, 'hl-event');
+    setupTurn();
+  });
+
+})();
+</script>
+</body>
+</html>
